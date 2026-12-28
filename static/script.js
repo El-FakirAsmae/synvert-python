@@ -1,11 +1,12 @@
-// 1. HTML elements
+// ========================================
+// 1. DOM ELEMENTS
+// ========================================
 
 const get = id => document.getElementById(id);
 
 const source = get("sourceFormat");
 const target = get("targetFormat");
 const tool = get("tool");
-
 const run = get("convertBtn");
 const message = get("message");
 const issues = get("issues");
@@ -17,31 +18,31 @@ let updating = false;
 const states = {};
 const highlights = [];
 
-// 2. Configuration
+// ========================================
+// 2. TOOL CONFIGURATION
+// ========================================
 
 const labels = {
-
     convert: [
-        "Convertisseur",
-        "XML, JSON et YAML dans les deux sens.",
-        "Convertir"
+        "Data converter",
+        "Convert between XML, JSON and YAML.",
+        "Convert"
     ],
 
     validate: [
-        "Validation XSD",
-        "Vérifiez votre XML avec un schéma XSD.",
-        "Valider"
+        "XSD validator",
+        "Check your XML against an XSD schema.",
+        "Validate"
     ],
 
     "generate-xsd": [
-        "Génération XSD",
-        "Générez un schéma à partir de votre XML.",
-        "Générer"
+        "XSD generator",
+        "Generate an XSD schema from your XML document.",
+        "Generate"
     ]
 };
 
 const formats = {
-
     xml: {
         mode: "application/xml",
         icon: "fa-code",
@@ -67,7 +68,9 @@ const formats = {
     }
 };
 
-// 3. CodeMirror
+// ========================================
+// 3. CODE EDITORS
+// ========================================
 
 function createEditor(id, readOnly) {
 
@@ -96,7 +99,6 @@ function createEditor(id, readOnly) {
     }
 
     return CodeMirror.fromTextArea(textarea, {
-
         theme: "dracula",
         lineNumbers: true,
         readOnly,
@@ -117,10 +119,11 @@ function createEditor(id, readOnly) {
 const input = createEditor("inputData", false);
 const output = createEditor("outputData", true);
 
-// 4. Messages et compteurs
+// ========================================
+// 4. INTERFACE UPDATES
+// ========================================
 
 function show(text, type = "") {
-
     message.textContent = text;
     message.className = type;
 }
@@ -131,10 +134,14 @@ function updateCounts() {
     const right = output.getValue();
 
     get("inputCount").textContent =
-        left.length + " caractères";
+        left.length + (left.length === 1
+            ? " character"
+            : " characters");
 
     get("outputCount").textContent =
-        right.length + " caractères";
+        right.length + (right.length === 1
+            ? " character"
+            : " characters");
 
     get("copyBtn").disabled = !right;
     get("downloadBtn").disabled = !right;
@@ -176,7 +183,9 @@ function setValues(left, right) {
     updateCounts();
 }
 
-// 5. Gestion des erreurs
+// ========================================
+// 5. ERROR HANDLING
+// ========================================
 
 function clearErrors() {
 
@@ -209,7 +218,7 @@ function displayErrors(errors = []) {
         const button = document.createElement("button");
 
         button.textContent =
-            `${error.file.toUpperCase()} — Ligne ${error.line} : ${error.message}`;
+            `${error.file.toUpperCase()} — Line ${error.line}: ${error.message}`;
 
         if (line >= 0 && line < editor.lineCount?.()) {
 
@@ -224,7 +233,6 @@ function displayErrors(errors = []) {
             button.onclick = () => {
 
                 editor.focus();
-
                 editor.setCursor(line, 0);
 
                 editor.scrollIntoView(
@@ -238,12 +246,13 @@ function displayErrors(errors = []) {
     });
 }
 
-// 6. Navigation
+// ========================================
+// 6. TOOL SELECTION
+// ========================================
 
 function selectTool(next, replacement) {
 
     states[mode] = {
-
         left: input.getValue(),
         right: output.getValue(),
         source: source.value,
@@ -276,7 +285,6 @@ function selectTool(next, replacement) {
     target.disabled = !converter;
 
     get("swapBtn").hidden = !converter;
-
     get("schemaImport").hidden = !validator;
 
     get("fileInput").accept = converter
@@ -293,14 +301,20 @@ function selectTool(next, replacement) {
         : "xsd";
 
     output.setOption("readOnly", !validator);
-
     output.setOption("styleActiveLine", validator);
+
+    input.setOption(
+        "placeholder",
+        converter
+            ? "Paste your code here..."
+            : "Paste your XML here..."
+    );
 
     output.setOption(
         "placeholder",
         validator
-            ? "Collez votre schéma XSD ici..."
-            : "Le résultat apparaîtra ici..."
+            ? "Paste your XSD schema here..."
+            : "Your result will appear here..."
     );
 
     clearErrors();
@@ -312,12 +326,14 @@ function selectTool(next, replacement) {
 
     updateFormats();
 
-    show("Ctrl + Entrée pour " + action.toLowerCase());
+    show("Press Ctrl + Enter to " + action.toLowerCase());
 }
 
 tool.onchange = () => selectTool(tool.value);
 
-// 7. Réinitialisation
+// ========================================
+// 7. DATA CHANGES
+// ========================================
 
 function reset() {
 
@@ -332,7 +348,6 @@ function reset() {
     }
 
     show("");
-
     updateCounts();
 }
 
@@ -348,13 +363,13 @@ output.on("change", () => {
 });
 
 source.onchange = target.onchange = () => {
-
     updateFormats();
-
     reset();
 };
 
-// 8. Communication avec Flask
+// ========================================
+// 8. API REQUESTS
+// ========================================
 
 async function execute() {
 
@@ -364,27 +379,15 @@ async function execute() {
     const xsd = output.getValue();
 
     if (!xml.trim()) {
-
-        return show(
-            "Veuillez saisir des données.",
-            "error"
-        );
+        return show("Please enter your data.", "error");
     }
 
     if (mode === "validate" && !xsd.trim()) {
-
-        return show(
-            "Veuillez saisir un schéma XSD.",
-            "error"
-        );
+        return show("Please enter an XSD schema.", "error");
     }
 
     if (source.value === target.value) {
-
-        return show(
-            "Choisissez deux formats différents.",
-            "error"
-        );
+        return show("Choose two different formats.", "error");
     }
 
     const bodies = {
@@ -403,20 +406,17 @@ async function execute() {
     reset();
 
     const request = version;
-
     const start = performance.now();
 
     run.disabled = true;
-
     get("exampleBtn").disabled = true;
-
     tool.disabled = true;
 
     const icon = run.querySelector("i");
 
     icon.className = "fa-solid fa-spinner fa-spin";
 
-    show("Traitement en cours...", "loading");
+    show("Processing...", "loading");
 
     try {
 
@@ -432,7 +432,7 @@ async function execute() {
         });
 
         if (response.status === 413) {
-            throw new Error("La requête dépasse 5 Mo.");
+            throw new Error("The request exceeds 5 MB.");
         }
 
         const result = await response.json();
@@ -444,16 +444,13 @@ async function execute() {
             displayErrors(result.errors);
 
             return show(
-                result.error || "Le document XML est invalide.",
+                result.error || "The XML document is invalid.",
                 "error"
             );
         }
 
         if (mode !== "validate") {
-
-            output.setValue(
-                result.xsd ?? result.result
-            );
+            output.setValue(result.xsd ?? result.result);
         }
 
         const duration = Math.round(
@@ -461,12 +458,9 @@ async function execute() {
         );
 
         const messages = {
-
-            convert: "Conversion réussie",
-
-            validate: "Document XML valide",
-
-            "generate-xsd": "XSD généré et vérifié"
+            convert: "Conversion successful",
+            validate: "XML validation successful",
+            "generate-xsd": "XSD generated and verified"
         };
 
         show(
@@ -485,9 +479,7 @@ async function execute() {
     } finally {
 
         run.disabled = false;
-
         get("exampleBtn").disabled = false;
-
         tool.disabled = false;
 
         icon.className = "fa-solid fa-arrow-right";
@@ -496,7 +488,9 @@ async function execute() {
 
 run.onclick = execute;
 
-// 9. Tester le XSD généré
+// ========================================
+// 9. TEST GENERATED XSD
+// ========================================
 
 get("transfer").onclick = () => {
 
@@ -504,29 +498,28 @@ get("transfer").onclick = () => {
 
     if (previous?.left || previous?.right) {
 
-        if (!confirm("Remplacer les documents de validation ?")) {
-            return;
-        }
+        if (!confirm(
+            "Replace the current documents in the validator?"
+        )) return;
     }
 
     selectTool("validate", {
-
         left: input.getValue(),
-
         right: output.getValue()
     });
 
     execute();
 };
 
-// 10. Effacer et inverser
+// ========================================
+// 10. CLEAR AND SWAP
+// ========================================
 
 get("clearBtn").onclick = () => {
 
     input.setValue("");
 
     reset();
-
     input.focus();
 };
 
@@ -540,11 +533,12 @@ get("swapBtn").onclick = () => {
     if (result) input.setValue(result);
 
     updateFormats();
-
     reset();
 };
 
-// 11. Copier
+// ========================================
+// 11. COPY
+// ========================================
 
 get("copyBtn").onclick = async () => {
 
@@ -554,19 +548,20 @@ get("copyBtn").onclick = async () => {
             output.getValue()
         );
 
-        show("✓ Résultat copié", "success");
+        show("✓ Copied to clipboard", "success");
 
     } catch {
 
         output.focus();
-
         output.execCommand("selectAll");
 
-        show("Utilisez Ctrl+C pour copier.");
+        show("Press Ctrl+C to copy.");
     }
 };
 
-// 12. Télécharger
+// ========================================
+// 12. DOWNLOAD
+// ========================================
 
 get("downloadBtn").onclick = () => {
 
@@ -578,21 +573,20 @@ get("downloadBtn").onclick = () => {
     const link = document.createElement("a");
 
     link.href = URL.createObjectURL(blob);
-
     link.download = "synvert." + target.value;
 
     link.click();
 
     setTimeout(() => {
-
         URL.revokeObjectURL(link.href);
-
     }, 1000);
 
-    show("✓ Téléchargement lancé", "success");
+    show("✓ Download started", "success");
 };
 
-// 13. Importation
+// ========================================
+// 13. IMPORT FILES
+// ========================================
 
 async function importFile(file, schema = false) {
 
@@ -611,19 +605,11 @@ async function importFile(file, schema = false) {
             : ["xml"];
 
     if (!allowed.includes(extension)) {
-
-        return show(
-            "Format de fichier incompatible.",
-            "error"
-        );
+        return show("Unsupported file format.", "error");
     }
 
     if (file.size > 5 * 1024 * 1024) {
-
-        return show(
-            "Le fichier dépasse 5 Mo.",
-            "error"
-        );
+        return show("The file exceeds 5 MB.", "error");
     }
 
     const request = ++version;
@@ -643,7 +629,6 @@ async function importFile(file, schema = false) {
             source.value = extension;
 
             if (target.value === extension) {
-
                 target.value =
                     extension === "xml" ? "json" : "xml";
             }
@@ -652,14 +637,13 @@ async function importFile(file, schema = false) {
         }
 
         updateFormats();
-
         reset();
 
-        show("✓ Fichier importé", "success");
+        show("✓ File imported successfully", "success");
 
     } catch {
 
-        show("Lecture impossible.", "error");
+        show("Unable to read the file.", "error");
     }
 }
 
@@ -685,7 +669,9 @@ get("schemaFile").onchange = event => {
     event.target.value = "";
 };
 
-// 14. Drag & Drop et Fullscreen
+// ========================================
+// 14. DRAG AND DROP & FULLSCREEN
+// ========================================
 
 document.querySelectorAll(".editor").forEach((panel, index) => {
 
@@ -722,19 +708,14 @@ document.querySelectorAll(".editor").forEach((panel, index) => {
     const button = document.createElement("button");
 
     button.className = "fullscreen-btn";
-
     button.textContent = "⛶";
-
-    button.title = "Plein écran";
+    button.title = "Toggle fullscreen";
 
     button.onclick = async () => {
 
         if (document.fullscreenElement) {
-
             await document.exitFullscreen();
-
         } else {
-
             await panel.requestFullscreen();
         }
     };
@@ -745,46 +726,58 @@ document.querySelectorAll(".editor").forEach((panel, index) => {
 document.addEventListener("fullscreenchange", () => {
 
     input.refresh?.();
-
     output.refresh?.();
 });
 
-// 15. Exemples dynamiques
+// ========================================
+// 15. EXAMPLES
+// ========================================
 
 const examples = {
 
-    xml: `<etudiant>
-    <nom>Amal</nom>
-    <ville>Rabat</ville>
-    <formation>Informatique</formation>
-</etudiant>`,
+    xml: `<student>
+    <name>Amal</name>
+    <city>Rabat</city>
+    <major>Computer Science</major>
+    <module>Web Services</module>
+    <average>17.5</average>
+</student>`,
 
     json: `{
-    "etudiant": {
-        "nom": "Amal",
-        "ville": "Rabat",
-        "formation": "Informatique"
+    "student": {
+        "name": "Amal",
+        "city": "Rabat",
+        "major": "Computer Science",
+        "module": "Web Services",
+        "average": 17.5
     }
 }`,
 
-    yaml: `etudiant:
-  nom: Amal
-  ville: Rabat
-  formation: Informatique`
+    yaml: `student:
+  name: Amal
+  city: Rabat
+  major: Computer Science
+  module: Web Services
+  average: 17.5`
 };
 
+// XML example
+
 const journal = `<journal>
-    <seance>
-        <type>course</type>
-        <rythmeCardiaque>152</rythmeCardiaque>
-        <distance unite="km">10.2</distance>
-    </seance>
-    <seance>
-        <type>nage</type>
-        <rythmeCardiaque>128</rythmeCardiaque>
-        <distance unite="km">1.5</distance>
-    </seance>
+    <session>
+        <type>running</type>
+        <heartRate>152</heartRate>
+        <distance unit="km">10.2</distance>
+    </session>
+
+    <session>
+        <type>swimming</type>
+        <heartRate>128</heartRate>
+        <distance unit="km">1.5</distance>
+    </session>
 </journal>`;
+
+// XSD example
 
 const schema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -792,22 +785,25 @@ const schema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
         <xs:complexType>
             <xs:sequence>
 
-                <xs:element name="seance" maxOccurs="unbounded">
+                <xs:element name="session" maxOccurs="unbounded">
                     <xs:complexType>
                         <xs:sequence>
 
-                            <xs:element name="type" type="xs:string"/>
+                            <xs:element name="type"
+                                        type="xs:string"/>
 
-                            <xs:element name="rythmeCardiaque"
+                            <xs:element name="heartRate"
                                         type="xs:positiveInteger"/>
 
                             <xs:element name="distance">
                                 <xs:complexType>
                                     <xs:simpleContent>
                                         <xs:extension base="xs:decimal">
-                                            <xs:attribute name="unite"
+
+                                            <xs:attribute name="unit"
                                                 type="xs:string"
                                                 use="required"/>
+
                                         </xs:extension>
                                     </xs:simpleContent>
                                 </xs:complexType>
@@ -827,15 +823,14 @@ get("exampleBtn").onclick = () => {
 
     if (input.getValue() || output.getValue()) {
 
-        if (!confirm("Remplacer le contenu actuel ?")) {
-            return;
-        }
+        if (!confirm(
+            "Replace the current content with an example?"
+        )) return;
     }
 
     if (mode === "convert") {
 
         if (source.value === target.value) {
-
             target.value =
                 source.value === "json" ? "xml" : "json";
         }
@@ -851,14 +846,14 @@ get("exampleBtn").onclick = () => {
     }
 
     updateFormats();
-
     execute();
 };
 
-// 16. Vagues graphiques originales
+// ========================================
+// 16. BACKGROUND WAVES
+// ========================================
 
 const canvas = get("waveCanvas");
-
 const ctx = canvas.getContext("2d");
 
 function drawWaves() {
@@ -933,7 +928,9 @@ function drawWaves() {
 
 window.addEventListener("resize", drawWaves);
 
-// 17. Dark Mode et Light Mode
+// ========================================
+// 17. LIGHT AND DARK MODE
+// ========================================
 
 function applyTheme(theme) {
 
@@ -942,9 +939,7 @@ function applyTheme(theme) {
     document.body.classList.toggle("light", light);
 
     get("themeBtn").innerHTML = light
-
         ? '<i class="fa-solid fa-moon"></i>'
-
         : '<i class="fa-regular fa-sun"></i>';
 
     drawWaves();
@@ -961,7 +956,9 @@ get("themeBtn").onclick = () => {
     localStorage.setItem("synvert-theme", theme);
 };
 
-// 18. Raccourci clavier
+// ========================================
+// 18. KEYBOARD SHORTCUT
+// ========================================
 
 document.addEventListener("keydown", event => {
 
@@ -974,7 +971,9 @@ document.addEventListener("keydown", event => {
     }
 });
 
-// 19. Initialisation
+// ========================================
+// 19. INITIALIZATION
+// ========================================
 
 applyTheme(
     localStorage.getItem("synvert-theme") || "dark"
@@ -985,7 +984,6 @@ selectTool("convert");
 document.fonts.ready.then(() => {
 
     input.refresh?.();
-
     output.refresh?.();
 
     drawWaves();

@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -21,85 +20,69 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
-
 </head>
 
 <body>
 
 <header>
-
     <nav class="navbar">
 
         <div class="brand">
-
             <div class="logo">
                 <span></span>
                 <span></span>
             </div>
 
             <h2>Synvert</h2>
-
         </div>
 
-        <!-- Sélection de l'outil -->
+        <!-- Tool selection -->
 
-        <select id="tool" aria-label="Outil Synvert">
-
-            <option value="convert">Convertisseur</option>
-
-            <option value="validate">Validation XSD</option>
-
-            <option value="generate-xsd">Génération XSD</option>
-
+        <select id="tool" aria-label="Synvert tool">
+            <option value="convert">Converter</option>
+            <option value="validate">XSD Validator</option>
+            <option value="generate-xsd">XSD Generator</option>
         </select>
 
         <div class="nav-actions">
 
             <button id="exampleBtn" class="example-btn">
-
                 <i class="fa-solid fa-flask"></i>
-
-                Essayer un exemple
-
+                Load example
             </button>
 
             <button id="themeBtn"
                     class="theme-btn"
-                    aria-label="Changer le thème">
+                    aria-label="Switch theme">
 
                 <i class="fa-regular fa-sun"></i>
-
             </button>
 
         </div>
 
     </nav>
-
 </header>
 
 <main class="container">
 
-    <!-- Hero avec les vagues -->
+    <!-- Hero section -->
 
     <section class="hero">
 
         <canvas id="waveCanvas"></canvas>
 
         <div class="hero-content">
-
-            <h1>Convertisseur<span>.</span></h1>
-
-            <p>XML, JSON et YAML dans les deux sens.</p>
-
+            <h1>Data converter<span>.</span></h1>
+            <p>Convert between XML, JSON and YAML.</p>
         </div>
 
     </section>
 
-    <!-- Éditeurs -->
+    <!-- Workspace -->
 
     <div class="workspace">
 
-        <!-- Entrée -->
+        <!-- Input editor -->
 
         <section class="editor">
 
@@ -111,7 +94,7 @@
                        class="fa-solid fa-code"></i>
 
                     <select id="sourceFormat"
-                            aria-label="Format source">
+                            aria-label="Source format">
 
                         <option value="xml">XML</option>
                         <option value="json">JSON</option>
@@ -129,19 +112,13 @@
                            hidden>
 
                     <button id="uploadBtn">
-
                         <i class="fa-solid fa-arrow-up-from-bracket"></i>
-
-                        Importer
-
+                        Import
                     </button>
 
                     <button id="clearBtn">
-
                         <i class="fa-regular fa-trash-can"></i>
-
-                        Effacer
-
+                        Clear
                     </button>
 
                 </div>
@@ -150,42 +127,37 @@
 
             <textarea
                     id="inputData"
-                    aria-label="Document source"
-                    placeholder="Collez votre code ici..."
+                    aria-label="Source document"
+                    placeholder="Paste your code here..."
                     spellcheck="false"></textarea>
 
             <div class="editor-footer">
 
                 <div class="editor-info">
-
                     <span class="dot"></span>
-
-                    <span>Entrée</span>
-
+                    <span>Input</span>
                     <span class="separator">/</span>
-
                     <span id="inputFormat">XML</span>
-
                 </div>
 
-                <span id="inputCount">0 caractères</span>
+                <span id="inputCount">0 characters</span>
 
             </div>
 
         </section>
 
-        <!-- Inverser -->
+        <!-- Swap formats -->
 
         <button id="swapBtn"
                 class="swap-btn"
-                title="Inverser les formats"
-                aria-label="Inverser les formats">
+                title="Swap formats"
+                aria-label="Swap formats">
 
             <i class="fa-solid fa-right-left"></i>
 
         </button>
 
-        <!-- Sortie -->
+        <!-- Output editor -->
 
         <section class="editor">
 
@@ -197,7 +169,7 @@
                        class="fa-solid fa-file-code"></i>
 
                     <select id="targetFormat"
-                            aria-label="Format cible">
+                            aria-label="Target format">
 
                         <option value="json">JSON</option>
                         <option value="xml">XML</option>
@@ -216,27 +188,18 @@
                            hidden>
 
                     <button id="schemaImport" hidden>
-
                         <i class="fa-solid fa-upload"></i>
-
-                        Importer XSD
-
+                        Import XSD
                     </button>
 
                     <button id="copyBtn">
-
                         <i class="fa-regular fa-copy"></i>
-
-                        Copier
-
+                        Copy
                     </button>
 
                     <button id="downloadBtn">
-
                         <i class="fa-solid fa-download"></i>
-
-                        Télécharger
-
+                        Download
                     </button>
 
                 </div>
@@ -245,26 +208,21 @@
 
             <textarea
                     id="outputData"
-                    aria-label="Résultat ou schéma XSD"
-                    placeholder="Le résultat apparaîtra ici..."
+                    aria-label="Result or XSD schema"
+                    placeholder="Your result will appear here..."
                     spellcheck="false"
                     readonly></textarea>
 
             <div class="editor-footer">
 
                 <div class="editor-info">
-
                     <span class="dot output-dot"></span>
-
-                    <span>Sortie</span>
-
+                    <span>Output</span>
                     <span class="separator">/</span>
-
                     <span id="outputFormat">JSON</span>
-
                 </div>
 
-                <span id="outputCount">0 caractères</span>
+                <span id="outputCount">0 characters</span>
 
             </div>
 
@@ -277,22 +235,17 @@
     <div class="bottom-actions">
 
         <div id="message" role="status">
-
-            Ctrl + Entrée pour convertir
-
+            Press Ctrl + Enter to convert
         </div>
 
         <button id="transfer" class="example-btn" hidden>
-
             <i class="fa-solid fa-check-double"></i>
-
-            Tester ce XSD
-
+            Test this XSD
         </button>
 
         <button id="convertBtn" class="convert-btn">
 
-            <span id="actionText">Convertir</span>
+            <span id="actionText">Convert</span>
 
             <i class="fa-solid fa-arrow-right"></i>
 
@@ -302,7 +255,7 @@
 
     </div>
 
-    <!-- Erreurs de validation -->
+    <!-- Validation errors -->
 
     <div id="issues"></div>
 
@@ -329,5 +282,4 @@
 <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
-
 </html>
