@@ -29,7 +29,8 @@ Convert, validate and generate structured data through a single web application.
 </p>
 
 <br>
-##📖 Overview
+
+## 📖 Overview
 
 **Synvert** is a web application developed with Python and Flask that simplifies the manipulation of structured data formats.
 
