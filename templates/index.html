@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Synvert — Data Converter</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<header>
+
+    <nav class="navbar">
+
+        <div class="brand">
+
+            <div class="logo">
+                <span></span>
+                <span></span>
+            </div>
+
+            <h2>Synvert</h2>
+
+        </div>
+
+        <!-- Sélection de l'outil -->
+
+        <select id="tool" aria-label="Outil Synvert">
+
+            <option value="convert">Convertisseur</option>
+
+            <option value="validate">Validation XSD</option>
+
+            <option value="generate-xsd">Génération XSD</option>
+
+        </select>
+
+        <div class="nav-actions">
+
+            <button id="exampleBtn" class="example-btn">
+
+                <i class="fa-solid fa-flask"></i>
+
+                Essayer un exemple
+
+            </button>
+
+            <button id="themeBtn"
+                    class="theme-btn"
+                    aria-label="Changer le thème">
+
+                <i class="fa-regular fa-sun"></i>
+
+            </button>
+
+        </div>
+
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <!-- Hero avec les vagues -->
+
+    <section class="hero">
+
+        <canvas id="waveCanvas"></canvas>
+
+        <div class="hero-content">
+
+            <h1>Convertisseur<span>.</span></h1>
+
+            <p>XML, JSON et YAML dans les deux sens.</p>
+
+        </div>
+
+    </section>
+
+    <!-- Éditeurs -->
+
+    <div class="workspace">
+
+        <!-- Entrée -->
+
+        <section class="editor">
+
+            <div class="editor-header">
+
+                <div class="format-picker">
+
+                    <i id="sourceIcon"
+                       class="fa-solid fa-code"></i>
+
+                    <select id="sourceFormat"
+                            aria-label="Format source">
+
+                        <option value="xml">XML</option>
+                        <option value="json">JSON</option>
+                        <option value="yaml">YAML</option>
+
+                    </select>
+
+                </div>
+
+                <div class="editor-actions">
+
+                    <input type="file"
+                           id="fileInput"
+                           accept=".xml,.json,.yaml,.yml"
+                           hidden>
+
+                    <button id="uploadBtn">
+
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+
+                        Importer
+
+                    </button>
+
+                    <button id="clearBtn">
+
+                        <i class="fa-regular fa-trash-can"></i>
+
+                        Effacer
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <textarea
+                    id="inputData"
+                    aria-label="Document source"
+                    placeholder="Collez votre code ici..."
+                    spellcheck="false"></textarea>
+
+            <div class="editor-footer">
+
+                <div class="editor-info">
+
+                    <span class="dot"></span>
+
+                    <span>Entrée</span>
+
+                    <span class="separator">/</span>
+
+                    <span id="inputFormat">XML</span>
+
+                </div>
+
+                <span id="inputCount">0 caractères</span>
+
+            </div>
+
+        </section>
+
+        <!-- Inverser -->
+
+        <button id="swapBtn"
+                class="swap-btn"
+                title="Inverser les formats"
+                aria-label="Inverser les formats">
+
+            <i class="fa-solid fa-right-left"></i>
+
+        </button>
+
+        <!-- Sortie -->
+
+        <section class="editor">
+
+            <div class="editor-header">
+
+                <div class="format-picker">
+
+                    <i id="targetIcon"
+                       class="fa-solid fa-file-code"></i>
+
+                    <select id="targetFormat"
+                            aria-label="Format cible">
+
+                        <option value="json">JSON</option>
+                        <option value="xml">XML</option>
+                        <option value="yaml">YAML</option>
+                        <option value="xsd" hidden>XSD</option>
+
+                    </select>
+
+                </div>
+
+                <div class="editor-actions">
+
+                    <input type="file"
+                           id="schemaFile"
+                           accept=".xsd"
+                           hidden>
+
+                    <button id="schemaImport" hidden>
+
+                        <i class="fa-solid fa-upload"></i>
+
+                        Importer XSD
+
+                    </button>
+
+                    <button id="copyBtn">
+
+                        <i class="fa-regular fa-copy"></i>
+
+                        Copier
+
+                    </button>
+
+                    <button id="downloadBtn">
+
+                        <i class="fa-solid fa-download"></i>
+
+                        Télécharger
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <textarea
+                    id="outputData"
+                    aria-label="Résultat ou schéma XSD"
+                    placeholder="Le résultat apparaîtra ici..."
+                    spellcheck="false"
+                    readonly></textarea>
+
+            <div class="editor-footer">
+
+                <div class="editor-info">
+
+                    <span class="dot output-dot"></span>
+
+                    <span>Sortie</span>
+
+                    <span class="separator">/</span>
+
+                    <span id="outputFormat">JSON</span>
+
+                </div>
+
+                <span id="outputCount">0 caractères</span>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Actions -->
+
+    <div class="bottom-actions">
+
+        <div id="message" role="status">
+
+            Ctrl + Entrée pour convertir
+
+        </div>
+
+        <button id="transfer" class="example-btn" hidden>
+
+            <i class="fa-solid fa-check-double"></i>
+
+            Tester ce XSD
+
+        </button>
+
+        <button id="convertBtn" class="convert-btn">
+
+            <span id="actionText">Convertir</span>
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+            <kbd>Ctrl ↵</kbd>
+
+        </button>
+
+    </div>
+
+    <!-- Erreurs de validation -->
+
+    <div id="issues"></div>
+
+</main>
+
+<!-- CodeMirror -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/yaml/yaml.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/display/placeholder.min.js"></script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
