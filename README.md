@@ -22,6 +22,13 @@ Convert, validate and generate structured data through a single web application.
 
 ---
 
+<br>
+
+<p align="center">
+  <img src="screenshots/converter.png" alt="Synvert Interface" width="100%">
+</p>
+
+<br>
 ## 📖 Overview
 
 **Synvert** is a web application developed with Python and Flask that simplifies the manipulation of structured data formats.
@@ -33,6 +40,7 @@ The application follows a client-server architecture and exposes a REST API that
 ## 📑 Table of Contents
 
 - [Features](#-features)
+- [Application Preview](#-application-preview)
 - [Technologies](#-technologies)
 - [Architecture](#-architecture)
 - [Project Structure](#-project-structure)
@@ -126,7 +134,43 @@ Generated schemas are automatically checked against their original XML documents
 | `Esc` | Exit fullscreen mode |
 
 ---
+## 📸 Application Preview
 
+Explore the Synvert interface and its main features, from data
+conversion to XML Schema validation and generation.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <h3>🔄 Data Converter</h3>
+      <img src="screenshots/converter.png" width="100%" alt="Data Converter">
+      <br><br>
+      <sub>Convert between XML, JSON and YAML.</sub>
+    </td>
+    <td width="50%" align="center">
+      <h3>🛡️ XSD Validator</h3>
+      <img src="screenshots/validator.png" width="100%" alt="XSD Validator">
+      <br><br>
+      <sub>Validate XML documents against XSD schemas.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <h3>⚡ XSD Generator</h3>
+      <img src="screenshots/generator.png" width="100%" alt="XSD Generator">
+      <br><br>
+      <sub>Automatically generate schemas from XML documents.</sub>
+    </td>
+    <td width="50%" align="center">
+      <h3>☀️ Light Mode</h3>
+      <img src="screenshots/light-mode.png" width="100%" alt="Light Mode">
+      <br><br>
+      <sub>Switch between light and dark themes.</sub>
+    </td>
+  </tr>
+</table>
+
+---
 ## 🛠 Technologies
 
 ### Backend
@@ -213,6 +257,12 @@ This approach reduces code duplication and makes it easier to extend the applica
 
 ```text
 synvert-python/
+│
+├── screenshots/
+│   ├── converter.png
+│   ├── generator.png
+│   ├── validator.png
+│   └── light-mode.png
 │
 ├── routes/
 │   ├── convert.py          # Conversion API endpoint
